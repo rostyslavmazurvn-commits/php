@@ -1,19 +1,57 @@
 # Albion Market Tracker
 
-Pierwszy etap wtyczki WordPress do zapisywania i śledzenia własnych ofert
-sprzedaży w Albion Online.
+Первая версия плагина WordPress для учёта собственных предложений продажи
+предметов в Albion Online.
 
-## Instalacja
+## Что умеет плагин
 
-1. Skopiuj `php-plugin.php` do osobnego katalogu
-   `wp-content/plugins/albion-market-tracker/`.
-2. Włącz **Albion Market Tracker** w panelu WordPress.
-3. Utwórz stronę i dodaj shortcode `[albion_market_tracker]`.
-4. Zalogowani użytkownicy mogą zapisywać swoje oferty i oznaczać je jako
-   sprzedane lub anulowane.
+- Добавлять предложение: предмет, город, цена и количество.
+- Показывать список предложений текущего пользователя.
+- Менять статус активного предложения на «продано» или «отменено».
+- Хранить данные в отдельной таблице базы данных WordPress.
 
-Przy aktywacji wtyczki tabela `wp_albion_market_orders` (z prefiksem ustawionym
-przez instalację WordPress) jest tworzona w tej samej bazie danych, z której
-korzysta WordPress. Jeśli WordPress działa z bazą w kontenerze Docker, wtyczka
-używa tej bazy przez `$wpdb` — nie wymaga osobnego połączenia ani kontenera.
-Każda oferta jest przypisana do konta WordPress użytkownika, który ją dodał.
+## Подключение к WordPress на Windows/XAMPP
+
+1. Установите WordPress и убедитесь, что сайт открывается. Если WordPress
+   работает через XAMPP, запустите Apache и MySQL в панели XAMPP.
+2. Скопируйте файл `php-plugin.php` в каталог плагинов именно вашей установки
+   WordPress. Например:
+
+   ```text
+   C:\xampp\htdocs\wordpress\wp-content\plugins\albion-market-tracker\php-plugin.php
+   ```
+
+   Если WordPress установлен в `C:\xampp\htdocs\php-main`, используйте его
+   папку `wp-content\plugins`. Не заменяйте файлы ядра WordPress.
+3. Откройте панель администратора WordPress по адресу
+   `http://localhost/ИМЯ_ПАПКИ/wp-admin`.
+4. Перейдите в **Плагины → Установленные плагины** и активируйте **Albion
+   Market Tracker**.
+5. Создайте страницу, добавьте в её содержимое шорткод
+   `[albion_market_tracker]` и опубликуйте страницу.
+6. Войдите в WordPress под пользователем и откройте эту страницу, чтобы
+   добавлять и отслеживать предложения.
+
+## Если база данных WordPress работает в Docker
+
+Плагин использует подключение WordPress к базе данных через `$wpdb`. Отдельно
+настраивать подключение в плагине не нужно: сначала убедитесь, что сам
+WordPress подключён к базе.
+
+1. Запустите контейнеры WordPress и базы данных тем способом, который настроен
+   в вашем проекте (например, через Docker Compose).
+2. Проверьте параметры базы в `wp-config.php`: `DB_NAME`, `DB_USER`,
+   `DB_PASSWORD` и `DB_HOST`.
+3. Если WordPress тоже работает внутри Docker, в `DB_HOST` укажите имя сервиса
+   базы из Compose-файла и порт, например `db:3306` или `mariadb:3306`.
+   Значение `localhost` внутри контейнера WordPress обычно неверно: оно
+   указывает на сам контейнер WordPress, а не на контейнер базы.
+4. Если WordPress работает непосредственно в XAMPP, а база — в Docker,
+   используйте адрес и порт, опубликованные Docker-контейнером для хоста,
+   например `127.0.0.1:3306`, если именно этот порт настроен.
+5. После подключения WordPress откройте панель администратора и активируйте
+   плагин. При активации он создаст таблицу `<префикс>albion_market_orders`
+   в базе WordPress. Обычно префикс — `wp_`, но он может отличаться.
+
+Плагин не создаёт и не запускает контейнер базы данных — он использует ту базу,
+к которой уже подключён WordPress.
